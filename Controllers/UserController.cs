@@ -16,18 +16,43 @@ namespace CodeFirstCRUD.Controllers
 
         public async Task<IActionResult> Index()
         {
-            return View(await _db.Users.ToListAsync());
+            return View("~/Views/User/UserIndex.cshtml",await _db.Users.ToListAsync());
         }
 
         [HttpGet]
         public  IActionResult Create()
-        {
+        { 
             return View("~/Views/User/UserCreate.cshtml");
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Create(User _user)
+        [HttpGet]
+        public IActionResult Edit(int? Id)
         {
+            User _user = _db.Users.ToList().FirstOrDefault(x => x.UserId == Id);
+            return View("~/Views/User/UserEdit.cshtml", _user);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int UserId,[Bind("UserId,UserName,Addess,MobileNo")] User _user)
+        {
+            if(ModelState.IsValid)
+            {
+                _db.Update(_user);
+                await _db.SaveChangesAsync();
+                return RedirectToAction("Index");
+            }
+            return View(_user);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([Bind("UserName,Addess,MobileNo")] User _user)
+        {
+            if(ModelState.IsValid)
+            {
+                _db.Add(_user);
+                await _db.SaveChangesAsync();
+                return RedirectToAction("Index");
+            }
             return View(_user);
         }
     }
